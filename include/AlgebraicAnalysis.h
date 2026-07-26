@@ -50,8 +50,25 @@ enum class NodeKind {
   PureOperator,
   LoopFixedPoint,
   OpaqueBoundary,
-  EffectToken
+  EffectToken,
+  MonadicMemoryRead,
+  MonadicMemoryWrite,
+  MonadicMemoryToken
 };
+
+enum class AlgebraicAliasResult {
+  MustAlias,
+  NoAlias,
+  MayAlias
+};
+
+struct PointerDecomposition {
+  llvm::Value *Base{nullptr};
+  int64_t StaticOffset{0};
+};
+
+PointerDecomposition decomposePointer(llvm::Value *Ptr);
+AlgebraicAliasResult analyzeAlgebraicAlias(llvm::Value *P1, uint64_t Size1, llvm::Value *P2, uint64_t Size2);
 
 struct ExpressionNode;
 using ExpressionNodePtr = std::shared_ptr<ExpressionNode>;
@@ -60,6 +77,8 @@ struct ExpressionNode {
   NodeKind Kind;
   unsigned Opcode; // LLVM Instruction opcode or custom tag
   llvm::Value *AssociatedValue;
+  llvm::Value *PointerBase{nullptr};
+  int64_t PointerOffset{0};
   std::vector<ExpressionNodePtr> Children;
   uint64_t CachedHash{0};
 

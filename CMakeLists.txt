@@ -31,6 +31,7 @@ add_library(AnattaAlgebraicPass SHARED
   src/AlgebraicAnalysis.cpp
   src/AlgebraicPass.cpp
   src/AtomicWormhole.cpp
+  src/FixedPointLoop.cpp
   src/PassRegistration.cpp
 )
 
